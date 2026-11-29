@@ -32,3 +32,8 @@ The old Cloudflare address (future-self.luvish612.workers.dev) only redirects th
 For sync, add `VITE_SUPABASE_URL` / `VITE_SUPABASE_ANON_KEY` as repository variables and pass them to the build step.
 
 See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) and [docs/PROJECT_STATE.md](docs/PROJECT_STATE.md).
+## Identity practice
+
+Open a goal world to create an editable Blueprint, turn suggested practices into habits, compare routine gaps, build WOOP plans, and log belief experiments or weekly reviews. The Evolution view uses recorded habit logs and self-reports. Visualization Studio scripts can be opened in Night Audio.
+
+Data stays in the app’s existing storage. Projects using optional Supabase sync must apply `supabase/migrations/0003_identity_profiles.sql` after the existing migrations to sync identity tools. The app uses local templates for suggestions and does not need an AI service.

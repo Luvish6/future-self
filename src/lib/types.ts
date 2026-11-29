@@ -1,3 +1,5 @@
+import type { IdentityState } from './engine/identity'
+
 // Field names are snake_case so rows map 1:1 to Supabase columns.
 export type ID = string
 
@@ -135,6 +137,7 @@ export interface VisionBoard extends Base {
 export interface Collections {
   profiles: Profile
   goals: Goal
+  identity_profiles: Base & { state: IdentityState }
   affirmations: Affirmation
   visualizations: Visualization
   habits: Habit
@@ -148,6 +151,6 @@ export interface Collections {
 }
 export type CollectionName = keyof Collections
 export const COLLECTIONS: CollectionName[] = [
-  'profiles', 'goals', 'affirmations', 'visualizations', 'habits', 'habit_logs',
+  'profiles', 'goals', 'identity_profiles', 'affirmations', 'visualizations', 'habits', 'habit_logs',
   'journal_entries', 'routine_blocks', 'audio_sessions', 'vision_items', 'vision_boards', 'playlists',
 ]

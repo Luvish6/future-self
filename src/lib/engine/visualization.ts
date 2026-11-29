@@ -8,6 +8,35 @@ export interface VizInput {
   duration_min: number
 }
 
+export type RehearsalMode = 'process' | 'outcome' | 'night'
+
+export function buildIdentityRehearsal(input: VizInput, mode: RehearsalMode, sensation: string): string {
+  const sensory = sensation.trim() || 'the temperature of the air, nearby sounds, and the feel of my feet on the floor'
+  const goal = input.goal.trim() || 'a goal that matters to me'
+  const action = input.behavior.trim() || 'take one manageable step'
+  const obstacle = input.obstacle.trim() || 'my plan gets interrupted'
+  const response = input.response.trim() || 'pause and choose the smaller version'
+  const pace = (parts: string[]) => parts.join('\n\n').replace(/\[pause (\d+)\]/g, (_, seconds: string) =>
+    `[pause ${Math.round(Number(seconds) * Math.max(3, Math.min(15, input.duration_min)) / 5)}]`)
+  if (mode === 'outcome') return pace([
+    'I imagine an ordinary day after meaningful progress, as a writing prompt rather than a prediction. [pause 8]',
+    `I’m working toward ${goal}. I notice ${sensory}. What is different about choices I can actually control? [pause 12]`,
+    `I picture one realistic sign of progress. Then I write down what helped me get there. [pause 10]`,
+    `I bring the scene back to today: I’ll ${action} when I have a suitable moment.`,
+  ])
+  const lead = mode === 'night' ? 'I settle into a comfortable position. Tonight is for rest. I can leave the rest of the plan for tomorrow.' :
+    'I settle in for a short practice. I am rehearsing a choice I can make.'
+  return pace([
+    lead + ' [pause 8]',
+    `I picture being at ${input.place.trim() || 'a familiar place'}. I notice ${sensory}. [pause 10]`,
+    `My focus is ${goal}. ${input.identity.trim()} [pause 7]`,
+    `In my own view, I see my hands begin. I ${action}. [pause 12]`,
+    `I imagine this obstacle: ${obstacle}. I ${response}. I can work within my limits. [pause 10]`,
+    mode === 'night' ? 'I’ll remember one small next step tomorrow. Now I can let the exercise end.' :
+      'I choose one time and place to try this outside the rehearsal.',
+  ])
+}
+
 /** Pause marker understood by the player: [pause 5] = 5 seconds. */
 export const PAUSE_RE = /\[pause (\d+)\]/g
 

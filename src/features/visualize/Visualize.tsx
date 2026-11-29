@@ -5,7 +5,7 @@ import { Button, Card, Empty, Field, IconButton, Notice, Page, Section, Segmente
 import { Icon } from '../../components/Icon'
 import { useCollection } from '../../lib/store'
 import { useProfile } from '../../lib/hooks'
-import { buildVisualization, stripPauses, type VizInput } from '../../lib/engine/visualization'
+import { buildIdentityRehearsal, stripPauses, type RehearsalMode, type VizInput } from '../../lib/engine/visualization'
 import { narrate, ttsSupported } from '../../lib/audio/narrator'
 import { cleanText } from '../../lib/util'
 
@@ -28,6 +28,8 @@ export default function Visualize() {
     duration_min: 5,
   }))
   const [script, setScript] = useState('')
+  const [mode, setMode] = useState<RehearsalMode>('process')
+  const [sensation, setSensation] = useState('')
   const [editingId, setEditingId] = useState<string | null>(null)
   const [playing, setPlaying] = useState<string | null>(null)
   const ctl = useRef<{ stop(): void } | null>(null)
@@ -41,7 +43,7 @@ export default function Visualize() {
     ctl.current = narrate(s, { onEnd: () => setPlaying(null) })
   }
   const saveScript = async () => {
-    const row = await save({ ...(editingId ? { id: editingId } : {}), goal_id: goal?.id ?? null, title: cleanText(input.goal || 'Visualization', 200), script: cleanText(script, 20000), duration_min: input.duration_min })
+    const row = await save({ ...(editingId ? { id: editingId } : {}), goal_id: goal?.id ?? null, title: cleanText(input.goal || goal?.title || 'Visualization', 200), script: cleanText(script, 20000), duration_min: input.duration_min })
     setEditingId(row.id)
   }
 
@@ -50,6 +52,11 @@ export default function Visualize() {
       <GoalScopeBar scope={scope} />
       <Card className="visualize-studio">
         <div className="space-y-4">
+          <Segmented<RehearsalMode> label="Rehearsal mode" value={mode} onChange={setMode} options={[
+            { value: 'process', label: 'Process rehearsal' }, { value: 'outcome', label: 'Outcome reflection' }, { value: 'night', label: 'Night rehearsal' },
+          ]} />
+          <Field label="What can you see, hear or feel?">{(id) => <input id={id} className="field" maxLength={300}
+            value={sensation} onChange={(e) => setSensation(e.target.value)} placeholder="Warm light on the table, a quiet room…" />}</Field>
           <div className="grid gap-4 sm:grid-cols-2">
             <Field label="Goal">{(id) => <input id={id} className="field" value={input.goal} onChange={(e) => set({ goal: e.target.value })} />}</Field>
             <Field label="Where will you practice?">{(id) => <input id={id} className="field" value={input.place} onChange={(e) => set({ place: e.target.value })} placeholder="e.g. my desk at home" />}</Field>
@@ -62,7 +69,7 @@ export default function Visualize() {
           <div className="flex flex-wrap items-center justify-between gap-3">
             <Segmented label="Duration" value={input.duration_min} onChange={(d) => set({ duration_min: d })}
               options={[3, 5, 10, 15].map((d) => ({ value: d, label: `${d} min` }))} />
-            <Button icon="sparkle" onClick={() => { setScript(buildVisualization(input)); setEditingId(null) }}>Generate script</Button>
+            <Button icon="sparkle" onClick={() => { setScript(buildIdentityRehearsal({ ...input, goal: input.goal || goal?.title || '' }, mode, sensation)); setEditingId(null) }}>Generate script</Button>
           </div>
         </div>
       </Card>
@@ -74,10 +81,12 @@ export default function Visualize() {
             <div className="flex flex-wrap justify-end gap-2">
               {ttsSupported() && <Button variant="soft" icon={playing === 'draft' ? 'stop' : 'play'} onClick={() => play('draft', script)}>{playing === 'draft' ? 'Stop' : 'Listen'}</Button>}
               <Button onClick={saveScript}>{editingId ? 'Saved ✓ — save again' : 'Save'}</Button>
+              {editingId && <Link className="identity-link" to={`/audio?${goal ? `goal=${goal.id}&` : ''}viz=${editingId}`}>Open in night audio →</Link>}
             </div>
           </Card>
         </Section>
       )}
+      <Link className="identity-link" to={`/journal?new=bestself${goal ? `&goal=${goal.id}` : ''}`}>Write a future-self script in Journal →</Link>
 
       {!ttsSupported() && <Notice tone="warn">Your browser doesn’t support speech synthesis — you can still read scripts or record them yourself.</Notice>}
 

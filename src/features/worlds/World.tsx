@@ -1,6 +1,7 @@
 import { useEffect } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import { Card, Empty, Page, Progress, Section, cx } from '../../components/ui'
+import { IdentityStudio } from './IdentityStudio'
 import { Icon, type IconName } from '../../components/Icon'
 import { useCollection } from '../../lib/store'
 import { setActiveGoal, useHabitLogs } from '../../lib/hooks'
@@ -65,6 +66,7 @@ export default function World() {
         <Link to="/goals" className="mt-4 inline-flex items-center gap-1 text-sm text-accent-ink/90 underline-offset-4 hover:underline"><Icon name="edit" className="size-4" /> Edit goal</Link>
       </div>
 
+      <IdentityStudio key={goal.id} goal={goal} />
       <DailyExperience goal={goal} />
 
       <Section title="Today’s actions">

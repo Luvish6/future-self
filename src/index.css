@@ -178,6 +178,19 @@ button:not(:disabled) { cursor: pointer; }
 .onboarding-step { min-width: 0; border-radius: 1.5rem; border: 1px solid var(--line); background: var(--surface); padding: clamp(1.05rem,5vw,2.7rem); }
 .onboarding-step h1 { font-size: clamp(2.3rem,6vw,3.85rem); line-height: .98; }
 .visualize-studio { border-top: .2rem solid var(--accent); }
+.identity-header { border-bottom: 1px solid var(--line); padding: .4rem 0 1rem; }
+.identity-header h2 { margin: .35rem 0; font-size: clamp(2.15rem, 5vw, 3.65rem); line-height: 1; }
+.identity-header > p:last-child { color: var(--muted); }
+.identity-header .land-kicker { color: var(--accent); }
+.identity-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .9rem; }
+.identity-practice { border-top: 1px solid var(--line); padding: 1rem 0 .4rem; overflow-wrap: anywhere; }
+.identity-studio h3 { font-size: 1.55rem; line-height: 1.1; margin-bottom: .3rem; }
+.identity-studio summary { cursor: pointer; color: var(--muted); font-size: .9rem; }
+.identity-link { display: inline-block; align-self: center; color: var(--accent); font-size: .9rem; text-decoration: underline; text-underline-offset: .2em; overflow-wrap: anywhere; }
+.identity-stats > div { border-top: 1px solid var(--line); padding: .65rem 0; }
+.identity-stats dt { color: var(--muted); font-size: .85rem; }
+.identity-stats dd { font-family: var(--font-serif); font-size: 1.75rem; margin: .25rem 0; }
+@media (max-width: 620px) { .identity-grid { grid-template-columns: minmax(0, 1fr); } }
 @media (max-width: 460px) { .vision-grid { grid-template-columns: 1fr; } .vision-grid > li { grid-column: auto; } }
 [aria-pressed="true"] .completion-mark { animation: completion-pop .3s ease both; }
 @keyframes completion-pop { 45% { transform: scale(1.15); } }

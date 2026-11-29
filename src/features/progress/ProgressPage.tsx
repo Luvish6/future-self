@@ -32,6 +32,10 @@ export default function ProgressPage() {
 
   return (
     <Page title="Progress" subtitle="Patterns in what you actually did — the best evidence of who you’re becoming.">
+      {goals.length > 0 && <Section title="Identity evolution">
+        <Card className="flex flex-wrap gap-3">{goals.map((goal) => <Link className="identity-link" key={goal.id}
+          to={`/g/${goal.id}?identity=review`}>{goal.title} →</Link>)}</Card>
+      </Section>}
       <div className="grid grid-cols-3 gap-3 text-center">
         {[[goals.filter((g) => g.status === 'done').length, 'goals achieved'], [journal.length, 'reflections'], [audioMin, 'audio minutes']].map(([n, l]) => (
           <Card key={l as string}><p className="font-serif text-2xl">{n}</p><p className="text-xs text-muted">{l}</p></Card>
@@ -110,3 +114,4 @@ export default function ProgressPage() {
     </Page>
   )
 }
+import { Link } from 'react-router-dom'

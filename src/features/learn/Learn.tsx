@@ -94,6 +94,17 @@ const TOPICS: Topic[] = [
 export default function Learn() {
   return (
     <Page title="The science" subtitle="What research actually says about the ideas behind this app — the useful parts and the limits.">
+      <Card className="space-y-3">
+        <h2 id="identity-research" className="text-2xl">Identity practice and research</h2>
+        <p>Future-self scripting and outcome imagery are optional, manifestation-inspired reflection prompts. Thoughts alone cannot guarantee outcomes or control others. The research below concerns specific behavior and planning techniques, with results that vary by person and context.</p>
+        <ul className="list-disc space-y-2 pl-5 text-sm">
+          <li><a className="identity-link" href="https://doi.org/10.1016/j.jcps.2009.05.008">Oyserman · Identity-based motivation</a> · Identities can guide context-dependent choices.</li>
+          <li><a className="identity-link" href="https://doi.org/10.1037/0003-066X.54.7.493">Gollwitzer · Implementation intentions</a> · An if-then plan links a cue with a feasible response.</li>
+          <li><a className="identity-link" href="https://doi.org/10.3389/fpsyg.2021.565202">Wang et al. · Mental contrasting and if-then planning</a> · WOOP pairs a wish with a realistic obstacle and plan.</li>
+          <li><a className="identity-link" href="https://doi.org/10.1002/ejsp.674">Lally et al. · Habit formation</a> · Repetition in a stable context can help, on timelines that differ widely.</li>
+          <li><a className="identity-link" href="https://doi.org/10.1177/0146167299025002010">Pham and Taylor · Process versus outcome imagery</a> · Rehearsal can support planning and is context-dependent.</li>
+        </ul>
+      </Card>
       <ul className="space-y-4">
         {TOPICS.map((t) => (
           <Card as="li" key={t.title} className="space-y-3">

@@ -50,9 +50,12 @@ export function supabaseBackend(sb: SupabaseClient, userId: string): Backend {
     const { user_id: _u, ...rest } = row as Record<string, unknown>
     return rest
   }
+  const optionalIdentityTableMissing = (c: CollectionName, error: { code?: string } | null) =>
+    c === 'identity_profiles' && (error?.code === 'PGRST205' || error?.code === '42P01')
   return {
     async list(c) {
       const { data, error } = await sb.from(c).select('*').order('created_at')
+      if (optionalIdentityTableMissing(c, error)) return []
       if (error) throw error
       return (data ?? []).map(strip) as never
     },
@@ -68,6 +71,7 @@ export function supabaseBackend(sb: SupabaseClient, userId: string): Backend {
     async clearAll() {
       for (const c of COLLECTIONS) {
         const { error } = await sb.from(c).delete().eq(idCol(c), userId)
+        if (optionalIdentityTableMissing(c, error)) continue
         if (error) throw error
       }
     },

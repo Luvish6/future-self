@@ -50,6 +50,10 @@ export default function Journal() {
       kind: 'letter', title: 'A letter from my future self',
       body: 'Dear present me,\n\nI’m writing from a year from now. Here’s what I want you to know about the next few months — what helped, what to keep doing, and what to let go of:\n\n',
     },
+    letter: {
+      kind: 'letter', title: 'A letter to my future self',
+      body: 'Dear future me,\n\nHere is what I’m practicing right now, what I hope to keep, and what I want you to remember:\n\n',
+    },
   }
   const tpl = TEMPLATES[params.get('new') ?? '']
   if (!opened && tpl) {
