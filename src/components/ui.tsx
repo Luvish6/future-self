@@ -7,13 +7,13 @@ export { cx }
 
 export function Page({ title, subtitle, actions, children, back }: { title: string; subtitle?: ReactNode; actions?: ReactNode; children: ReactNode; back?: string }) {
   return (
-    <div className="animate-rise mx-auto w-full max-w-3xl px-4 pb-28 pt-6 md:px-8 md:pb-12 md:pt-10">
+    <div className="app-page animate-rise mx-auto w-full px-4 pb-28 pt-6 md:px-8 md:pb-12 md:pt-10">
       {back && (
         <Link to={back} className="mb-3 inline-flex items-center gap-1 text-sm text-muted hover:text-ink">
           <Icon name="back" className="size-4" /> Back
         </Link>
       )}
-      <header className="mb-6 flex items-start justify-between gap-4">
+      <header className="page-heading mb-6 flex flex-wrap items-start justify-between gap-4">
         <div>
           <h1 className="text-3xl md:text-4xl">{title}</h1>
           {subtitle && <p className="mt-1.5 text-muted">{subtitle}</p>}
@@ -45,7 +45,7 @@ export function Section({ title, action, children, className }: { title?: string
 }
 
 export function Card({ children, className, as: As = 'div' }: { children: ReactNode; className?: string; as?: 'div' | 'li' | 'article' }) {
-  return <As className={cx('rounded-2xl border border-line bg-surface/80 p-4 shadow-[0_1px_2px_rgba(0,0,0,.03)] backdrop-blur md:p-5', className)}>{children}</As>
+  return <As className={cx('fs-card rounded-2xl border border-line bg-surface p-4 md:p-5', className)}>{children}</As>
 }
 
 type BtnProps = ButtonHTMLAttributes<HTMLButtonElement> & { variant?: 'primary' | 'soft' | 'ghost' | 'danger'; icon?: IconName; size?: 'sm' | 'md' }
@@ -115,6 +115,19 @@ export function Progress({ value, label }: { value: number; label?: string }) {
   )
 }
 
+export function HabitRing({ done, total }: { done: number; total: number }) {
+  const fraction = total ? Math.min(1, done / total) : 0
+  return (
+    <div className="habit-ring" role="img" aria-label={`${done} of ${total} habits complete today`}>
+      <svg aria-hidden="true" viewBox="0 0 100 100">
+        <circle cx="50" cy="50" r="43" />
+        <circle className="habit-ring-value" cx="50" cy="50" r="43" pathLength="1" strokeDasharray="1" strokeDashoffset={1 - fraction} />
+      </svg>
+      <span aria-hidden="true"><strong>{done}/{total}</strong>Today</span>
+    </div>
+  )
+}
+
 export function Notice({ children, tone = 'info' }: { children: ReactNode; tone?: 'info' | 'warn' }) {
   return (
     <p className={cx('rounded-xl px-4 py-3 text-sm', tone === 'warn' ? 'bg-warm/10 text-ink' : 'bg-accent-soft/60 text-ink')}>{children}</p>
@@ -123,9 +136,19 @@ export function Notice({ children, tone = 'info' }: { children: ReactNode; tone?
 
 export function Segmented<T extends string | number>({ value, options, onChange, label }: { value: T; options: { value: T; label: string }[]; onChange: (v: T) => void; label: string }) {
   return (
-    <div role="radiogroup" aria-label={label} className="inline-flex rounded-full bg-surface-2 p-1">
+    <div role="radiogroup" aria-label={label} className="inline-flex flex-wrap rounded-2xl bg-surface-2 p-1"
+      onKeyDown={(event) => {
+        const current = options.findIndex((option) => option.value === value)
+        const delta = event.key === 'ArrowRight' || event.key === 'ArrowDown' ? 1 : event.key === 'ArrowLeft' || event.key === 'ArrowUp' ? -1 : 0
+        const next = event.key === 'Home' ? 0 : event.key === 'End' ? options.length - 1 :
+          delta ? (current + delta + options.length) % options.length : -1
+        if (!options[next]) return
+        event.preventDefault()
+        onChange(options[next].value)
+        event.currentTarget.querySelectorAll<HTMLButtonElement>('button')[next]?.focus()
+      }}>
       {options.map((o) => (
-        <button key={String(o.value)} type="button" role="radio" aria-checked={o.value === value} onClick={() => onChange(o.value)}
+        <button key={String(o.value)} type="button" role="radio" aria-checked={o.value === value} tabIndex={o.value === value ? 0 : -1} onClick={() => onChange(o.value)}
           className={cx('rounded-full px-3.5 py-1.5 text-sm transition', o.value === value ? 'bg-surface text-ink shadow-sm' : 'text-muted hover:text-ink')}>
           {o.label}
         </button>

@@ -22,8 +22,8 @@ export default defineConfig({
         name: 'Future Self',
         short_name: 'Future Self',
         description: 'A free, private personal growth companion.',
-        theme_color: '#8b7cf6',
-        background_color: '#14131a',
+        theme_color: '#355b47',
+        background_color: '#f8f6ef',
         display: 'standalone',
         start_url: base,
         scope: base,
@@ -31,7 +31,7 @@ export default defineConfig({
       },
       workbox: {
         navigateFallback: `${base}index.html`,
-        globPatterns: ['**/*.{js,css,html,svg}'], // library photos are cached on first view, not precached
+        globPatterns: ['**/*.{js,css,html,svg,woff2}', 'library/peace/4764ce10.webp'], // remaining library photos cache on first view
         runtimeCaching: [{ urlPattern: ({ url }) => url.pathname.includes('/library/'), handler: 'CacheFirst', options: { cacheName: 'library-images', expiration: { maxEntries: 120 } } }],
       },
     }),

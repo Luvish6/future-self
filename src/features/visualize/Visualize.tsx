@@ -48,7 +48,7 @@ export default function Visualize() {
   return (
     <Page title="Visualization studio" subtitle="Mentally rehearse the process — the actions, obstacles and responses — not just the finish line.">
       <GoalScopeBar scope={scope} />
-      <Card>
+      <Card className="visualize-studio">
         <div className="space-y-4">
           <div className="grid gap-4 sm:grid-cols-2">
             <Field label="Goal">{(id) => <input id={id} className="field" value={input.goal} onChange={(e) => set({ goal: e.target.value })} />}</Field>

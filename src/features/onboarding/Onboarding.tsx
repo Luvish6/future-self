@@ -9,6 +9,7 @@ import { suggestAffirmations } from '../../lib/engine/affirmations'
 import type { Onboarding as OB } from '../../lib/types'
 import { cleanText, uid } from '../../lib/util'
 import { defaultTheme } from '../../lib/worlds'
+import { assetUrl } from '../../lib/util'
 
 const EMPTY: OB = { goal: '', why: '', ideal_life: '', behaviors: '', obstacles: '', fears: '', habits_to_change: '', minutes_per_day: 15, constraints: '', progress_signal: '' }
 
@@ -25,6 +26,7 @@ const STEPS: { key: keyof OB; q: string; hint: string; placeholder: string }[] =
   { key: 'progress_signal', q: 'What would meaningful progress look like?', hint: 'A sign you could actually notice in a month or two.', placeholder: 'e.g. one month of expenses saved' },
 ]
 const VALUES = ['security', 'freedom', 'health', 'family', 'growth', 'creativity', 'honesty', 'adventure', 'kindness', 'achievement', 'calm', 'community']
+const GOAL_STARTERS = ['Build a calmer routine', 'Grow my confidence', 'Take better care of my health']
 
 export default function Onboarding() {
   const nav = useNavigate()
@@ -70,14 +72,15 @@ export default function Onboarding() {
   }
 
   return (
-    <div className="mx-auto flex min-h-dvh max-w-xl flex-col px-4 py-6">
+    <main className="onboarding-shell mx-auto flex min-h-dvh max-w-2xl flex-col px-4 py-6">
+      <Link to="/" className="fs-wordmark mb-7"><img src={assetUrl('/icon.svg')} alt="" /> Future Self</Link>
       <div className="mb-8 flex items-center gap-3">
         <button type="button" onClick={back} aria-label="Back" className="grid size-9 place-items-center rounded-full text-muted hover:bg-surface-2"><Icon name="back" /></button>
         <Progress value={(step + 1) / total} label="Onboarding progress" />
         <Link to="/" className="text-sm text-muted">Exit</Link>
       </div>
 
-      <div key={step} className="animate-rise flex-1">
+      <div key={step} className="onboarding-step animate-rise flex-1">
         {step === 0 && (
           <>
             <h1 className="text-3xl">Let’s begin with you</h1>
@@ -101,6 +104,9 @@ export default function Onboarding() {
               <textarea className="field mt-6 min-h-32" value={a[cur.key] as string} placeholder={cur.placeholder} aria-label={cur.q} maxLength={2000} autoFocus
                 onChange={(e) => setA({ ...a, [cur.key]: e.target.value })} />
             )}
+            {cur.key === 'goal' && <div className="mt-3 flex flex-wrap gap-2" aria-label="Suggested starting goals" role="group">
+              {GOAL_STARTERS.map((goal) => <Chip key={goal} active={a.goal === goal} onClick={() => setA({ ...a, goal })}>{goal}</Chip>)}
+            </div>}
           </>
         )}
         {step === STEPS.length + 1 && (
@@ -155,6 +161,6 @@ export default function Onboarding() {
           <Button onClick={apply} disabled={saving}>{saving ? 'Saving…' : 'Save plan'}</Button>
         )}
       </div>
-    </div>
+    </main>
   )
 }

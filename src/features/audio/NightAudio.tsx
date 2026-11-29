@@ -146,9 +146,9 @@ export default function NightAudio() {
   return (
     <Page title="Night audio" subtitle="Wind down with calm sound and gentle, personalized narration.">
       <GoalScopeBar scope={scope} />
-      <Card className="relative overflow-hidden bg-gradient-to-b from-[#221d3a] to-[#14131a] text-[#eeecf4]">
+      <Card className="night-feature relative overflow-hidden">
         <div className="flex flex-col items-center py-6">
-          <div className={cx('size-40 rounded-full bg-gradient-to-br from-[#a596f7] to-[#e9a07a] opacity-80 blur-[2px]', playing && 'animate-breathe')} aria-hidden="true" />
+          <div className={cx('night-moon', playing && 'animate-breathe')} aria-hidden="true" />
           <p className="mt-6 font-serif text-xl">{title}</p>
           <p className="text-sm text-white/60" aria-live="polite">{playing ? (timer ? `Stops in ${Math.floor(remaining / 60)}:${String(remaining % 60).padStart(2, '0')}` : 'Playing') : 'Ready'}</p>
           <Button className="mt-6 !bg-white !text-[#1f1d2b]" icon={playing ? 'stop' : 'play'} onClick={() => (playing ? stop() : start())}>{playing ? 'Stop' : 'Play'}</Button>

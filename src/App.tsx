@@ -1,11 +1,12 @@
 import { lazy, Suspense, useEffect } from 'react'
 import { startReminderLoop } from './lib/reminders'
-import { BrowserRouter, Route, Routes, Link } from 'react-router-dom'
+import { BrowserRouter, Route, Routes, Link, Outlet } from 'react-router-dom'
 import { Layout, NAV } from './components/Layout'
 import { Icon } from './components/Icon'
 import { Page } from './components/ui'
 import { SessionProvider, useSession } from './lib/session'
 import Dashboard from './features/dashboard/Dashboard'
+import { useProfile } from './lib/hooks'
 
 const Onboarding = lazy(() => import('./features/onboarding/Onboarding'))
 const Goals = lazy(() => import('./features/goals/Goals'))
@@ -49,8 +50,10 @@ function Gate() {
     <Suspense fallback={<div className="p-8 text-muted">Loading…</div>}>
       <Routes>
         <Route path="/onboarding" element={<Onboarding />} />
-        <Route element={<Layout />}>
+        <Route element={<HomeShell />}>
           <Route index element={<Dashboard />} />
+        </Route>
+        <Route element={<Layout />}>
           <Route path="goals" element={<Goals />} />
           <Route path="goals/new" element={<NewGoal />} />
           <Route path="g/:goalId" element={<World />} />
@@ -74,10 +77,16 @@ function Gate() {
   )
 }
 
+function HomeShell() {
+  const { profile, loading } = useProfile()
+  if (loading) return <p role="status" className="p-8 text-muted">Opening your space…</p>
+  return profile?.onboarding ? <Layout /> : <Outlet />
+}
+
 export default function App() {
   return (
     <SessionProvider>
-      <BrowserRouter basename={import.meta.env.BASE_URL.replace(/\/$/, '') || undefined}>
+      <BrowserRouter basename={import.meta.env.BASE_URL}>
         <Gate />
       </BrowserRouter>
     </SessionProvider>

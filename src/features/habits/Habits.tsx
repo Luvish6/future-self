@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Button, Card, Chip, Empty, Field, IconButton, Notice, Page, Section, Segmented, cx } from '../../components/ui'
+import { Button, Card, Chip, Empty, Field, HabitRing, IconButton, Notice, Page, Section, Segmented, cx } from '../../components/ui'
 import { GoalScopeBar, useGoalScope } from '../../components/GoalScope'
 import { PRESETS } from '../../content/worlds'
 import { Icon } from '../../components/Icon'
@@ -25,6 +25,8 @@ export default function Habits() {
 
   const scope = useGoalScope()
   const list = scope.goal ? rows.filter((h) => h.goal_id === scope.goal!.id) : rows
+  const scheduled = list.filter((h) => h.active && (h.weekly_target || isScheduled(h.days, today)))
+  const completed = scheduled.filter((h) => byHabit.get(h.id)?.has(dayKey(today))).length
   const defaultGoal = scope.goal?.id ?? goals[0]?.id ?? null
   const cat = scope.goal?.category ?? goals[0]?.category ?? 'general'
   const [libCat, setLibCat] = useState<Category | null>(null)
@@ -44,6 +46,11 @@ export default function Habits() {
     <Page title="Habits" subtitle="Small actions that build evidence for your new identity."
       actions={!form && <Button icon="plus" onClick={() => setForm({ ...blank(), goal_id: defaultGoal })}>New</Button>}>
       <GoalScopeBar scope={scope} />
+      {scheduled.length > 0 && <section className="today-feature">
+        <div><p className="land-kicker"><span /> Daily practice</p><h2>{completed === scheduled.length ? 'You showed up today.' : 'A little progress counts.'}</h2>
+          <p className="text-sm">{completed} of {scheduled.length} habits done today</p></div>
+        <HabitRing done={completed} total={scheduled.length} />
+      </section>}
       {form && (
         <Card>
           <form onSubmit={submit} className="space-y-4">
@@ -144,7 +151,7 @@ export default function Habits() {
                         return (
                           <button key={k} type="button" onClick={() => toggle(h.id, k)} aria-pressed={on}
                             aria-label={`${d.toLocaleDateString(undefined, { weekday: 'long' })}: ${on ? 'done' : 'not done'}`}
-                            className={cx('flex size-9 flex-col items-center justify-center rounded-xl border text-[10px] transition',
+                            className={cx('flex size-9 flex-col items-center justify-center rounded-xl border text-[10px] transition', on && 'habit-completed',
                               on ? 'border-ok bg-ok text-white' : sched ? 'border-line text-muted hover:border-accent' : 'border-transparent text-muted/50')}>
                             {on ? <Icon name="check" className="size-4" /> : DAYS[d.getDay()]}
                           </button>

@@ -11,6 +11,7 @@ import { GoalScopeBar, useGoalScope } from '../../components/GoalScope'
 import { CATEGORY_LABEL } from '../../lib/engine/categorize'
 import { PRESETS } from '../../content/worlds'
 import { cleanText } from '../../lib/util'
+import { FocusDialog } from '../../components/FocusDialog'
 
 function RecordButton({ a }: { a: Affirmation }) {
   const { save } = useCollection('affirmations')
@@ -65,6 +66,7 @@ export default function Affirmations() {
   useEffect(() => { if (scope.goal) setGoalId(scope.goal.id) }, [scope.goal])
   const [libCat, setLibCat] = useState<Category | null>(null)
   const [favOnly, setFavOnly] = useState(false)
+  const [focus, setFocus] = useState<number | null>(null)
   const [speaking, setSpeaking] = useState<string | null>(null)
   const [rate, setRate] = useState(0.9)
   const tts = useRef<{ stop(): void } | null>(null)
@@ -104,9 +106,31 @@ export default function Affirmations() {
     .filter((g) => !scope.goal || g.id === scope.goal.id)
     .map((g) => ({ ...g, items: rows.filter((r) => !favOnly || r.is_favorite).filter((r) => (r.goal_id ?? null) === g.id || (g.id === null && r.goal_id && !goals.some((x) => x.id === r.goal_id))) }))
     .filter((g) => g.items.length)
+  const focusItems = groups.flatMap((g) => g.items)
+  const focused = focus === null ? null : focusItems[focus % focusItems.length]
+
+  const changeFocus = (direction: number) => {
+    tts.current?.stop()
+    setSpeaking(null)
+    setFocus((index) => index === null ? null : (index + direction + focusItems.length) % focusItems.length)
+  }
 
   return (
-    <Page title="Affirmations" subtitle="Believable statements that point you toward who you’re becoming.">
+    <Page title="Affirmations" subtitle="Believable statements that point you toward who you’re becoming."
+      actions={focusItems.length > 0 && <Button icon="eye" variant="soft" onClick={() => { tts.current?.stop(); setSpeaking(null); setFocus(0) }}>Focus mode</Button>}>
+      {focused && <FocusDialog label="Affirmation focus mode" onClose={() => { tts.current?.stop(); setSpeaking(null); setFocus(null) }}
+        onKeyDown={(e) => { if (e.key === 'ArrowRight') changeFocus(1); if (e.key === 'ArrowLeft') changeFocus(-1) }}>
+        <div className="focus-affirmation">
+          <p className="land-kicker">Affirmations · {focus! + 1} of {focusItems.length}</p>
+          <blockquote key={focused.id} className="animate-rise" aria-live="polite">“{focused.text}”</blockquote>
+          <div className="focus-controls">
+            <Button variant="soft" disabled={focusItems.length < 2} onClick={() => changeFocus(-1)}>Previous</Button>
+            {ttsSupported() && <Button variant="soft" onClick={() => speak(focused.id, focused.text)}>{speaking === focused.id ? 'Stop' : 'Listen'}</Button>}
+            <Button variant="soft" disabled={focusItems.length < 2} onClick={() => changeFocus(1)}>Next</Button>
+          </div>
+          <Button className="mt-4" onClick={() => { tts.current?.stop(); setSpeaking(null); setFocus(null) }}>Exit focus mode</Button>
+        </div>
+      </FocusDialog>}
       <GoalScopeBar scope={scope} />
       <Card>
         <form onSubmit={submit} className="space-y-3">

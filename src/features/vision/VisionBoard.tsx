@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { Button, Card, Chip, Empty, IconButton, Page, Segmented, cx } from '../../components/ui'
 import { GoalScopeBar, useGoalScope } from '../../components/GoalScope'
 import { useCollection } from '../../lib/store'
@@ -49,11 +49,32 @@ export default function VisionBoard() {
   const [err, setErr] = useState('')
   const [renaming, setRenaming] = useState<string | null>(null)
   const [editing, setEditing] = useState<{ id: string; text: string } | null>(null)
-  const [showing, setShowing] = useState(false)
+  const [showing, setShowing] = useState<{ index: number; paused: boolean } | null>(null)
   const [browsing, setBrowsing] = useState(false)
 
   const shown = board ? byPosition(items.rows.filter((i) => i.board_id === board.id)) : []
   const boardGoal = goals.find((g) => g.id === board?.goal_id)
+  const grid = useRef<HTMLUListElement>(null)
+
+  useLayoutEffect(() => {
+    const layout = grid.current
+    if (!layout || typeof ResizeObserver === 'undefined') return
+    const tiles = Array.from(layout.querySelectorAll('li'))
+    const fit = (tile: HTMLElement) => {
+      tile.style.gridRowEnd = `span ${Math.ceil(tile.getBoundingClientRect().height) + 12}`
+    }
+    tiles.forEach(fit)
+    layout.classList.add('vision-masonry')
+    const observer = new ResizeObserver((entries) => {
+      for (const entry of entries) fit(entry.target as HTMLElement)
+    })
+    tiles.forEach((tile) => observer.observe(tile))
+    return () => {
+      observer.disconnect()
+      layout.classList.remove('vision-masonry')
+      for (const tile of tiles) tile.style.removeProperty('grid-row-end')
+    }
+  }, [board?.id, shown.length])
 
   const newBoard = async () => {
     const goalId = scope.goal?.id ?? null
@@ -94,7 +115,7 @@ export default function VisionBoard() {
   return (
     <Page title="Vision boards" subtitle="Visual reminders of what you’re building — and why.">
       <GoalScopeBar scope={scope} />
-      {showing && board && <Slideshow items={shown} title={board.title} onClose={() => setShowing(false)} />}
+      {showing && board && <Slideshow items={shown} title={board.title} start={showing.index} startPaused={showing.paused} onClose={() => setShowing(null)} />}
 
       <div className="flex flex-wrap items-center gap-2" aria-label="Boards">
         {list.map((b) =>
@@ -108,7 +129,7 @@ export default function VisionBoard() {
         <Button size="sm" variant="soft" icon="plus" onClick={newBoard}>New board</Button>
         {board && (
           <span className="ml-auto flex">
-            {shown.length > 0 && <IconButton icon="play" label="Play slideshow" onClick={() => setShowing(true)} />}
+            {shown.length > 0 && <IconButton icon="play" label="Play slideshow" onClick={() => setShowing({ index: 0, paused: false })} />}
             <IconButton icon="edit" label="Rename board" onClick={() => setRenaming(board.id)} />
             <IconButton icon="trash" label="Delete board" onClick={deleteBoard} />
           </span>
@@ -153,10 +174,10 @@ export default function VisionBoard() {
           {shown.length === 0 ? (
             <Empty icon="image" title="This board is empty">Add photos, quotes, milestones, or a description of your future self.</Empty>
           ) : (
-            <ul className="grid grid-flow-dense grid-cols-2 gap-3 md:grid-cols-3">
+            <ul ref={grid} className="vision-grid grid grid-cols-2 gap-3 md:grid-cols-3">
               {shown.map((it, idx) => (
-                <li key={it.id} className={cx('group relative flex flex-col overflow-hidden rounded-2xl border border-line bg-surface', SPAN[it.size ?? 'S'])}>
-                  {it.image && <img src={assetUrl(it.image)} alt={it.text || 'Vision board image'} className="w-full flex-1 object-cover" loading="lazy" />}
+                <li key={it.id} className={cx('vision-tile group relative flex min-w-0 flex-col overflow-hidden rounded-2xl border border-line bg-surface', SPAN[it.size ?? 'S'])}>
+                  {it.image && <button type="button" className="vision-image" aria-label={it.text ? `Preview ${it.text}` : 'Preview vision image'} onClick={() => setShowing({ index: idx, paused: true })}><img src={assetUrl(it.image)} alt={it.text || 'Vision board image'} loading="lazy" /></button>}
                   {editing?.id === it.id ? (
                     <form className="p-3" onSubmit={async (e) => { e.preventDefault(); await items.save({ id: it.id, text: cleanText(editing.text, 500) }); setEditing(null) }}>
                       <textarea className="field min-h-16 text-sm" autoFocus maxLength={500} aria-label="Edit text" value={editing.text} onChange={(e) => setEditing({ ...editing, text: e.target.value })} />

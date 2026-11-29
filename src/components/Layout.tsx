@@ -29,9 +29,9 @@ export function Layout() {
   const goals = useCollection('goals').rows.filter((g) => g.status === 'active')
   useEffect(() => { window.scrollTo(0, 0) }, [pathname])
   return (
-    <div className="md:flex">
+    <div className="app-shell md:flex">
       <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:left-3 focus:top-3 focus:z-50 focus:rounded-lg focus:bg-surface focus:px-3 focus:py-2">Skip to content</a>
-      <aside className="sticky top-0 hidden h-dvh w-60 shrink-0 flex-col border-r border-line bg-surface/50 px-3 py-6 backdrop-blur md:flex">
+      <aside className="app-sidebar sticky top-0 hidden h-dvh w-60 shrink-0 flex-col border-r border-line px-3 py-6 md:flex">
         <div className="mb-6 flex items-center gap-2 px-3">
           <img src={assetUrl('/icon.svg')} alt="" className="size-8" />
           <span className="leading-tight"><span className="block font-serif text-xl font-semibold">Future Self</span><span className="block text-xs text-muted">by Luvish</span></span>
@@ -54,7 +54,7 @@ export function Layout() {
         </nav>
       </aside>
 
-      <main id="main" className="min-h-dvh flex-1"><Outlet /></main>
+      <main id="main" className="min-h-dvh min-w-0 flex-1"><Outlet /></main>
 
       <nav aria-label="Main" className="fixed inset-x-0 bottom-0 z-40 border-t border-line bg-surface/90 pb-[env(safe-area-inset-bottom)] backdrop-blur md:hidden">
         <ul className="mx-auto flex max-w-lg justify-around">

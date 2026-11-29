@@ -57,11 +57,11 @@ export default function Routine() {
             <Button size="sm" variant="ghost" onClick={() => confirm('Copy this day to every day (replacing them)?') && copyTo([0, 1, 2, 3, 4, 5, 6])}>All days</Button>
           </div>}>
           <Card className="p-2 md:p-2">
-            <ul>
+            <ul className="routine-timeline">
               {blocks.map((x) => (
-                <li key={x.id} className="flex items-center gap-3 rounded-xl px-3 py-2 hover:bg-surface-2">
-                  <span className="w-28 text-sm tabular-nums text-muted">{x.start}–{x.end}</span>
-                  <span className="flex-1">{x.label}</span>
+                <li key={x.id} className="flex flex-wrap items-center gap-2 rounded-xl px-3 py-2 hover:bg-surface-2 sm:gap-3">
+                  <span className="routine-time shrink-0 text-sm tabular-nums text-muted">{x.start}–{x.end}</span>
+                  <span className="min-w-0 flex-1 wrap-break-word">{x.label}</span>
                   <span className="rounded-full bg-surface-2 px-2 py-0.5 text-xs text-muted">{x.kind}</span>
                   <IconButton icon="trash" label={`Remove ${x.label}`} onClick={() => remove(x.id)} />
                 </li>

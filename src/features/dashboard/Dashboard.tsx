@@ -8,6 +8,8 @@ import { isScheduled, flexibleStreak } from '../../lib/engine/streaks'
 import { addDays, dayKey, greeting, hash, pick } from '../../lib/util'
 import { themeOf } from '../../lib/worlds'
 import { CATEGORY_LABEL } from '../../lib/engine/categorize'
+import Landing from './Landing'
+import { HabitRing } from '../../components/ui'
 
 const QUICK: { to: string; label: string; icon: IconName; hint: string }[] = [
   { to: '/visualize', label: 'Rehearse', icon: 'eye', hint: 'Visualization' },
@@ -41,36 +43,25 @@ export default function Dashboard() {
   if (loading) return null
   const name = profile?.display_name ? `, ${profile.display_name}` : ''
 
-  if (!profile?.onboarding) {
-    return (
-      <Page title={`${greeting()}${name}`} subtitle="Let’s design the person you’re becoming.">
-        <div className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-accent to-[color-mix(in_oklab,var(--accent)_70%,var(--warm))] p-6 text-accent-ink md:p-10">
-          <div className="absolute -right-10 -top-10 size-48 rounded-full bg-accent-ink/10 blur-2xl" />
-          <h2 className="text-2xl md:text-3xl">Meet your future self</h2>
-          <p className="mt-2 max-w-md text-accent-ink/90">Answer a few reflective questions (about 5 minutes). We’ll turn them into a realistic growth plan with small daily actions, an identity statement, and if-then plans for your obstacles.</p>
-          <Link to="/onboarding" className="mt-5 inline-flex items-center gap-2 rounded-full bg-white px-5 py-2.5 font-medium text-[#1f1d2b]">Begin <Icon name="arrow" className="size-4" /></Link>
-        </div>
-        <p className="text-sm text-muted">Your answers stay private on this device unless you choose to sign in and sync. Future Self is a personal-development tool, not a substitute for professional care.</p>
-        <Byline className="pt-2 text-center" />
-      </Page>
-    )
-  }
+  if (!profile?.onboarding) return <Landing />
 
   return (
     <Page title={`${greeting()}${name}`} subtitle={today.toLocaleDateString(undefined, { weekday: 'long', month: 'long', day: 'numeric' })}>
-      {goal?.identity_statement && (
-        <Card className="bg-gradient-to-br from-accent-soft to-surface">
-          <p className="text-xs font-medium uppercase tracking-wider text-accent">Who you’re becoming</p>
-          <p className="mt-1 font-serif text-xl leading-snug">{goal.identity_statement}</p>
-        </Card>
-      )}
+      <section className="today-feature">
+        <div>
+          <p className="land-kicker"><span /> Who you’re becoming</p>
+          <h2>{goal?.identity_statement || 'Choose one small step for today.'}</h2>
+          <Link to={goal ? `/g/${goal.id}` : '/goals/new'}> {goal ? 'Open goal world' : 'Create a goal'} <Icon name="arrow" className="size-4" /></Link>
+        </div>
+        <HabitRing done={doneCount} total={todays.length} />
+      </section>
 
       <Section title="Your goal worlds" action={<Link to="/goals/new" className="text-sm text-accent">+ New goal</Link>}>
         <ul className="-mx-4 flex snap-x gap-3 overflow-x-auto px-4 pb-1 md:mx-0 md:grid md:grid-cols-3 md:px-0">
           {goals.map((g) => (
             <li key={g.id} data-world={themeOf(g)} className="w-60 shrink-0 snap-start md:w-auto">
-              <Link to={`/g/${g.id}`} className="block h-full rounded-2xl bg-gradient-to-br from-accent to-[color-mix(in_oklab,var(--accent)_70%,var(--warm))] p-4 text-accent-ink transition hover:brightness-105">
-                <span className="text-xs text-accent-ink/80">{CATEGORY_LABEL[g.category]}</span>
+              <Link to={`/g/${g.id}`} className="goal-tile">
+                <span className="text-xs text-accent">{CATEGORY_LABEL[g.category]}</span>
                 <span className="mt-1 block font-serif text-lg leading-snug">{g.title}</span>
               </Link>
             </li>

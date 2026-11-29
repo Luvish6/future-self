@@ -118,7 +118,7 @@ export default function Journal() {
                 ))}
               </div>
             ) : (
-              <textarea className="field min-h-52 leading-relaxed" aria-label="Entry" maxLength={20000} value={draft.body} autoFocus onChange={(e) => setDraft({ ...draft, body: e.target.value })} />
+              <textarea className="field journal-paper min-h-52 leading-relaxed" aria-label="Entry" maxLength={20000} value={draft.body} autoFocus onChange={(e) => setDraft({ ...draft, body: e.target.value })} />
             )}
             <div className="flex flex-wrap items-center justify-between gap-3">
               <div className="flex items-center gap-1" role="radiogroup" aria-label="Mood">

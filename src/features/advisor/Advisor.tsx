@@ -38,7 +38,7 @@ export default function Advisor() {
   const [msgs, setMsgs] = useState<Msg[]>([])
   const end = useRef<HTMLDivElement>(null)
   useEffect(() => {
-    if (msgs.length) end.current?.scrollIntoView({ behavior: 'smooth', block: 'end' })
+    if (msgs.length) end.current?.scrollIntoView({ behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'end' })
   }, [msgs.length])
 
   const ask = (text: string) => {
@@ -84,9 +84,9 @@ export default function Advisor() {
         {msgs.map((m) => {
           const g = m.r.guidance
           return (
-            <div key={m.id} className="space-y-3">
-              <p className="ml-auto max-w-[85%] rounded-2xl rounded-br-md bg-accent px-4 py-2.5 text-accent-ink">{m.q}</p>
-              <Card className="space-y-4">
+            <div key={m.id} className="advisor-thread animate-rise space-y-3">
+              <p className="advisor-question ml-auto max-w-[85%] rounded-2xl rounded-br-md bg-accent px-4 py-2.5 text-accent-ink">{m.q}</p>
+              <Card className="advisor-answer space-y-4">
                 {m.r.crisis || !g ? (
                   <p role="alert" className="font-medium">{m.r.summary}</p>
                 ) : (
@@ -131,7 +131,7 @@ export default function Advisor() {
         <div ref={end} />
       </div>
 
-      <form onSubmit={(e) => { e.preventDefault(); ask(q) }} className="sticky bottom-20 flex gap-2 rounded-full border border-line bg-surface p-1.5 shadow-lg md:bottom-6">
+      <form onSubmit={(e) => { e.preventDefault(); ask(q) }} className="advisor-composer sticky bottom-20 flex gap-2 rounded-full border border-line bg-surface p-1.5 md:bottom-6">
         <input className="min-w-0 flex-1 bg-transparent px-4 outline-none" value={q} onChange={(e) => setQ(e.target.value)} maxLength={1000}
           placeholder={msgs.length ? 'Describe another situation…' : 'What’s happening?'} aria-label="Describe your situation" />
         <Button type="submit" disabled={!q.trim()}>Ask</Button>
