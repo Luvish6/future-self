@@ -11,11 +11,11 @@ import { CATEGORY_LABEL } from '../../lib/engine/categorize'
 import Landing from './Landing'
 import { HabitRing } from '../../components/ui'
 
-const QUICK: { to: string; label: string; icon: IconName; hint: string }[] = [
-  { to: '/visualize', label: 'Rehearse', icon: 'eye', hint: 'Visualization' },
-  { to: '/advisor', label: 'Ask', icon: 'compass', hint: 'Future Self Advisor' },
-  { to: '/journal', label: 'Reflect', icon: 'book', hint: 'Journal' },
-  { to: '/audio', label: 'Wind down', icon: 'moon', hint: 'Night audio' },
+const QUICK: { to: string; label: string; icon: IconName; hint: string; tone: string }[] = [
+  { to: '/visualize', label: 'Rehearse', icon: 'eye', hint: 'Visualization', tone: 'tone-sky' },
+  { to: '/advisor', label: 'Ask', icon: 'compass', hint: 'Future Self Advisor', tone: 'tone-butter' },
+  { to: '/journal', label: 'Reflect', icon: 'book', hint: 'Journal', tone: 'tone-pink' },
+  { to: '/audio', label: 'Wind down', icon: 'moon', hint: 'Night audio', tone: 'tone-coral' },
 ]
 
 export default function Dashboard() {
@@ -105,8 +105,8 @@ export default function Dashboard() {
 
       <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
         {QUICK.map((q) => (
-          <Link key={q.to} to={q.to} className="group rounded-2xl border border-line bg-surface/80 p-4 transition hover:border-accent">
-            <Icon name={q.icon} className="size-6 text-accent" />
+          <Link key={q.to} to={q.to} className={cx('quick-action group rounded-2xl border border-line bg-surface/80 p-4 transition', q.tone)}>
+            <Icon name={q.icon} className="quick-action-icon size-6" />
             <p className="mt-3 font-medium">{q.label}</p>
             <p className="text-xs text-muted">{q.hint}</p>
           </Link>

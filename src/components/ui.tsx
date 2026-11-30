@@ -1,4 +1,4 @@
-import { useId, type ButtonHTMLAttributes, type ReactNode } from 'react'
+import { useEffect, useId, useRef, type ButtonHTMLAttributes, type ReactNode } from 'react'
 import { Link } from 'react-router-dom'
 import { Icon, type IconName } from './Icon'
 
@@ -31,8 +31,21 @@ export function Byline({ className }: { className?: string }) {
 }
 
 export function Section({ title, action, children, className }: { title?: string; action?: ReactNode; children: ReactNode; className?: string }) {
+  const ref = useRef<HTMLElement>(null)
+  useEffect(() => {
+    const element = ref.current
+    if (!element || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
+    element.dataset.reveal = 'pending'
+    const observer = new IntersectionObserver(([entry]) => {
+      if (!entry.isIntersecting) return
+      element.dataset.reveal = 'in'
+      observer.disconnect()
+    }, { threshold: 0.08 })
+    observer.observe(element)
+    return () => observer.disconnect()
+  }, [])
   return (
-    <section className={className}>
+    <section ref={ref} className={cx('reveal-section', className)}>
       {(title || action) && (
         <div className="mb-3 flex items-center justify-between">
           {title && <h2 className="text-lg">{title}</h2>}
@@ -54,7 +67,7 @@ export function Button({ variant = 'primary', icon, size = 'md', className, chil
     <button
       type={type}
       className={cx(
-        'inline-flex items-center justify-center gap-2 rounded-full font-medium transition active:scale-[.98] disabled:opacity-50 disabled:pointer-events-none',
+        'button-lift inline-flex items-center justify-center gap-2 rounded-full font-medium transition active:scale-[.98] disabled:opacity-50 disabled:pointer-events-none',
         size === 'sm' ? 'px-3 py-1.5 text-sm' : 'px-5 py-2.5',
         variant === 'primary' && 'bg-accent text-accent-ink hover:brightness-110',
         variant === 'soft' && 'bg-accent-soft text-accent hover:brightness-95 dark:hover:brightness-125',
@@ -110,7 +123,7 @@ export function Progress({ value, label }: { value: number; label?: string }) {
   const pct = Math.round(Math.max(0, Math.min(1, value)) * 100)
   return (
     <div role="progressbar" aria-valuenow={pct} aria-valuemin={0} aria-valuemax={100} aria-label={label} className="h-2 w-full overflow-hidden rounded-full bg-surface-2">
-      <div className="h-full rounded-full bg-gradient-to-r from-accent to-warm transition-all" style={{ width: `${pct}%` }} />
+      <div className="progress-fill h-full rounded-full bg-gradient-to-r from-accent to-warm transition-all" style={{ width: `${pct}%` }} />
     </div>
   )
 }

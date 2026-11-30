@@ -54,7 +54,7 @@ export function Layout() {
         </nav>
       </aside>
 
-      <main id="main" className="min-h-dvh min-w-0 flex-1"><Outlet /></main>
+      <main id="main" className="min-h-dvh min-w-0 flex-1"><div key={pathname} className="route-transition"><Outlet /></div></main>
 
       <nav aria-label="Main" className="fixed inset-x-0 bottom-0 z-40 border-t border-line bg-surface/90 pb-[env(safe-area-inset-bottom)] backdrop-blur md:hidden">
         <ul className="mx-auto flex max-w-lg justify-around">
